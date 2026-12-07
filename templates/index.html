@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Network Backup Application</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            text-align: center;
+            padding: 60px;
+        }
+
+        .container {
+            background-color: white;
+            max-width: 600px;
+            margin: auto;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px #cccccc;
+        }
+
+        h1 {
+            color: #1e3a5f;
+        }
+
+        button {
+            background-color: #1e3a5f;
+            color: white;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #345b85;
+        }
+
+        .success {
+            color: green;
+            margin-top: 20px;
+        }
+
+        .error {
+            color: red;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Network Backup Application</h1>
+
+        <p>Cisco DevNet Configuration Backup</p>
+
+        <p>Click the button below to back up the
+            network device configuration.</p>
+
+        <form method="POST">
+            <button type="submit">
+                Backup Configuration
+            </button>
+        </form>
+
+        {% if message %}
+            <p class="{{ status }}">{{ message }}</p>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>
