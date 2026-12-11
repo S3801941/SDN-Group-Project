@@ -1,35 +1,38 @@
 # This script will preform the backup operation on the network device when called on by the app.py.
-# In this script we will have a class that containes the definition and logic for performing network device backups.
-# The first de
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
+# The main purpose of this script is to define the NetworkBackup class and provide a function for performing network device backups.
+# To do this first import the necessary modules to allow this script to run properly.
+# Then we define logging settings to record backup operations and errors.
+# After that we confirm the existence of necessary directories for storing backups and logs and have them created if they are not present.
+# we will then pull the network device connection parameters from environment variables.
+# The NetworkBackup class will use these parameters to establish a connection and perform the backup.
+# The class encapsulates two functions: initializing the network device connection parameters and performing the backup operation.
+# The device connection parameters are loaded from environment variables using the dotenv library.
+# The run backup function will establish a connection to the network device and save its running configuration to a backup file in the backups directory.
+# It will also log the success or failure of the backup operation.
+# After the class, there is one more function that is directly called on by the app.py to initiate the backup process.
+# This function when called on by the app.py will initiate the backup process by creating an instance of the NetworkBackup class and calling its run_backup method.
+# The function will handle any exceptions that occur during the backup process and log them accordingly.
+# It then returns the result of the backup operation to app.py.
+# The last part will print out the result of the backup operation.
+# Throughout the script, logging is used to record important events and errors for troubleshooting and auditing purposes.
 
+# Import necessary modules for file handling, logging, environment variable loading, and network device connection.
 import os
 import logging
 from datetime import datetime
 from pathlib import Path
-
 from dotenv import load_dotenv
 from netmiko import ConnectHandler
 
+
+# In this section we are configuring logging to record backup operations and errors.
+# The log file will be saved to the logs directory as "backup.log".
 logging.basicConfig(
     filename="logs/backup.log",
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
 )
-# Load environment variables
-load_dotenv()
+
 
 # This section defines the base directory, backup directory, and log directory for storing backup files and logs.
 # If these directories do not exist, they will be created.
@@ -38,6 +41,9 @@ BASE_DIR = Path(__file__).resolve().parent
 BACKUP_DIR = BASE_DIR / "backups"
 LOG_DIR = BASE_DIR / "logs"
 
+
+# This section checks for the existence of the backup and log directories and creates them if they do not exist.
+# We are using if statements to check if the directories exist and then run the creation commands only if they are not already created.
 if not BACKUP_DIR.exists():
     print(f"Backup directory does not exist, creating it...")
     BACKUP_DIR.mkdir()
@@ -52,14 +58,18 @@ if not LOG_DIR.exists():
 else:
     print(f"Log directory already exists: {LOG_DIR}")
 
-# In this section we are configuring logging to record backup operations and errors.
-# The log file will be saved to the logs directory as "backup.log".
+
+# Load environment variables from the .env file to configure device connection parameters. Needs to change
+load_dotenv()
 
 
-
+# Define the NetworkBackup class to handle the backup process for network devices.
+# This class will manage the connection to the network device, retrieve its running configuration, and save it to a timestamped file.
 class NetworkBackup:
     """Connect to a network device and save its configuration."""
 
+    # The __init__ method initializes the device connection parameters using environment variables.
+    # It sets default values for device type and port if they are not specified in the environment variables.
     def __init__(self):
         self.device = {
             "device_type": os.getenv("DEVICE_TYPE", "cisco_ios"),
@@ -71,59 +81,90 @@ class NetworkBackup:
             "auth_timeout": 15
         }
 
+    # The run_backup method performs the actual backup operation.
+    # It validates the device credentials, establishes an SSH connection, retrieves the running configuration, and saves it to a file.
     def run_backup(self):
         """Retrieve and save the running configuration."""
 
-
+        # Using error handling to catch and log any issues during the backup process.
         try:
-            # Validate required credentials
+
+            # Validate required device credentials before attempting connection.
+            # Check if the essential device credentials are provided and not left as placeholders.
             for key in ["host", "username", "password"]:
                 value = self.device.get(key)
                 if not value or value.startswith("your_"):
                     raise ValueError("Device credentials are not configured.")
 
-            logging.info("BACKUP_STARTED")
+            # Logging that the backup process has started
+            logging.info("START_BACKUP_STARTED")
+            print("Starting backup process...")
 
-            # Connect to the network device
+
+            # Attempt to establish an SSH connection to the device.
             with ConnectHandler(**self.device) as connection:
-                logging.info("SSH_CONNECTION_SUCCESSFUL")
 
+                # Check if the SSH connection is alive.
+                if not connection.is_alive():
+                    # Log and print an error message if the SSH connection is not alive.
+                    logging.error("SSH_CONNECTION_FAILED")
+                    print("SSH connection could not be established.")
+                    raise ConnectionError("SSH connection could not be established.")
+                else:
+                    # Log and print a message indicating successful SSH connection.
+                    logging.info("SSH_CONNECTION_SUCCESSFUL")
+                    print("SSH connection established successfully.")
+
+
+                # Retrieve the running configuration from the device.
+                logging.info("RETRIEVING_RUNNING_CONFIGURATION")
+                print("Retrieving running configuration...")
                 configuration = connection.send_command(
                     "show running-config",
                     read_timeout=30
                 )
 
-            # Validate the configuration
-            if not configuration.strip():
-                raise ValueError("Empty configuration received.")
+                # Validate that the retrieved running configuration is not empty and does not contain errors.
+                if not configuration.strip():
+                    logging.error("RUNNING_CONFIGURATION_EMPTY")
+                    print("Running configuration is empty.")
+                    raise ValueError("Running configuration is empty.")
+                elif "% Invalid input" in configuration or "% Authorization failed" in configuration:
+                    logging.error("CONFIGURATION_COMMAND_FAILED")
+                    print("Configuration command failed.")
+                    raise ValueError("Configuration command failed.")
+                else:
+                    logging.info("RUNNING_CONFIGURATION_RETRIEVED")
+                    print("Running configuration retrieved.")
 
-            if "% Invalid input" in configuration or "% Authorization failed" in configuration:
-                raise ValueError("Configuration command failed.")
 
-            # Generate a timestamped filename
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-            filename = f"running_config_{timestamp}.txt"
-            filepath = BACKUP_DIR / filename
+            # Generate a timestamped filepath for the backup file
+            filepath = f"backups/{self.device['host']}_running_config_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.txt"
+
 
             # Save the configuration
-            filepath.write_text(configuration, encoding="utf-8")
+            Path(filepath).write_text(configuration, encoding="utf-8")
 
-            logging.info("BACKUP_SUCCESS: %s", filename)
+            # Inform the user that the backup has been saved successfully.
+            print(f"Backup saved to {filepath}")
+            logging.info("BACKUP_SUCCESS: %s", filepath)
 
-            return f"Backup completed successfully: {filename}"
+            # Return a message indicating the backup was completed successfully.
+            return f"Backup completed successfully: {filepath}"
 
+        # Handle any exceptions that occur during the backup process.
         except Exception as error:
             logging.error("BACKUP_FAILED: %s", type(error).__name__)
             raise
 
+# the callable function for Flask to trigger the network backup
 def backup_configuration():
     """Allow Flask to call the network backup."""
-
 
     backup = NetworkBackup()
     return backup.run_backup()
 
-# allow independent testing
+# allow the script to be run independently for testing purposes
 if __name__ == "__main__":
     try:
         print(backup_configuration())
