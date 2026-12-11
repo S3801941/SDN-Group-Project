@@ -24,6 +24,10 @@ import secrets
 # Here we are creating the Flask application instance and point it to the templates folder for rendering HTML templates.
 # This instance will be used to define routes and handle requests for the web application.
 app = Flask(__name__, template_folder="../templates")
+
+# Set the secret key for the Flask application to enable session management and flash messages.
+# With out this if you refreshed a page the flash messages would not be displayed correctly.
+# On top of that since each session was the same it would run the previous POST inputs all over again, causing unintended behavior.
 app.secret_key = secrets.token_hex(16)
 
 
@@ -104,6 +108,6 @@ def index():
 
 
 # This block ensures that the Flask application runs only when the script is executed directly, not when it is imported as a module in the main.py file.
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+#if __name__ == "__main__":
+#    app.run(host="0.0.0.0", port=5000, debug=False)
 

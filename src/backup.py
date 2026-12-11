@@ -21,7 +21,6 @@ import os
 import logging
 from datetime import datetime
 from pathlib import Path
-from dotenv import load_dotenv
 from netmiko import ConnectHandler
 
 
@@ -161,11 +160,12 @@ def backup_configuration(host, username, password):
     return backup.run_backup()
 
 # allow the script to be run independently for testing purposes
-if __name__ == "__main__":
-    try:
-        print(backup_configuration("host", "username", "password"))
-    except Exception as error:
-        print(f"Backup failed: {type(error).__name__}: {error}")
-        raise SystemExit(1)
+# This is going to be covered up by comments so if someone wants to run this script independently for testing, they can do so.
+#if __name__ == "__main__":
+#    try:
+#        print(backup_configuration("host", "username", "password"))
+#    except Exception as error:
+#        print(f"Backup failed: {type(error).__name__}: {error}")
+#        raise SystemExit(1)
 
     
