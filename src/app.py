@@ -65,26 +65,34 @@ def index():
         
             # If the backup operation was successful, flash the message to the user.
             flash(message, status)
+            return redirect(url_for("index"))
         
-        # If an exception occurs, it will be caught by the except block below.
+        # This except block handles I/O errors that may occur during the backup operation.
         except IOError as io_error:
             logging.error(f"Backup operation failed: {io_error}")
             message = "Backup failed due to an I/O error."
             status = "error"
             flash(message, status)
             logging.exception("Exception details for I/O error:")
+            return redirect(url_for("index"))
+        
+        # This except block handles connection errors that may occur during the backup operation.
         except ConnectionError as conn_error:
             logging.error(f"Backup operation failed: {conn_error}")
             message = "Backup failed due to a connection error."
             status = "error"
             flash(message, status)
             logging.exception("Exception details for connection error:")
+            return redirect(url_for("index"))
+        
+        # This except block handles any other exceptions that may occur during the backup operation.
         except Exception as e:
             logging.error(f"Backup operation failed: {e}")
             message = f"Backup failed. {e}."
             status = "error"
             flash(message, status)
             logging.exception("Exception details for general error:")
+            return redirect(url_for("index"))
 
     # Once the backup operation is complete (or if it was not triggered), we render the main page with the message and status.
     # This provides feedback to the user about the result of the backup operation or the initial page load.
