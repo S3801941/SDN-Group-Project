@@ -15,15 +15,16 @@
 # The second is the backup module, which contains the logic for performing network device backups.
 # The third is the logging module, which is used to log application activity and errors.
 
-from flask import Flask, render_template, request
+from flask import Flask, flash, redirect, render_template, request, url_for
 from src.backup import backup_configuration
 import logging
+import secrets
 
 
-
-# Here we are creating the Flask application instance.
+# Here we are creating the Flask application instance and point it to the templates folder for rendering HTML templates.
 # This instance will be used to define routes and handle requests for the web application.
-app = Flask(__name__)
+app = Flask(__name__, template_folder="../templates")
+app.secret_key = secrets.token_hex(16)
 
 
 
@@ -52,21 +53,43 @@ def index():
         # If an exception occurs, we catch it and set the message and status to indicate failure.
         try:
             logging.info("Attempting to perform backup operation")
-            message = backup_configuration()
-            status = "success"
-            logging.info("Backup operation successful")
+            message = backup_configuration(
+                host=request.form["hostname"],
+                username=request.form["username"],
+                password=request.form["password"]
+            )
 
-        # Log that the backup operation was successful
+            status = "success"
+            # Log that the backup operation was successful
+            logging.info("Backup operation successful")
+        
+            # If the backup operation was successful, flash the message to the user.
+            flash(message, status)
+        
+        # If an exception occurs, it will be caught by the except block below.
+        except IOError as io_error:
+            logging.error(f"Backup operation failed: {io_error}")
+            message = "Backup failed due to an I/O error."
+            status = "error"
+            flash(message, status)
+            logging.exception("Exception details for I/O error:")
+        except ConnectionError as conn_error:
+            logging.error(f"Backup operation failed: {conn_error}")
+            message = "Backup failed due to a connection error."
+            status = "error"
+            flash(message, status)
+            logging.exception("Exception details for connection error:")
         except Exception as e:
             logging.error(f"Backup operation failed: {e}")
-            message = "Backup failed. Check the connection."
+            message = f"Backup failed. {e}."
             status = "error"
+            flash(message, status)
+            logging.exception("Exception details for general error:")
 
     # Once the backup operation is complete (or if it was not triggered), we render the main page with the message and status.
     # This provides feedback to the user about the result of the backup operation or the initial page load.
     logging.info("Rendering index page with message and status")
-    return render_template(
-        "index.html",
+    return render_template("index.html",
         message=message,
         status=status
     )

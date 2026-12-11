@@ -50,10 +50,6 @@ else:
     print(f"Log directory already exists: {LOG_DIR}")
 
 
-# Load environment variables from the .env file to configure device connection parameters. Needs to change
-load_dotenv()
-
-
 # Define the NetworkBackup class to handle the backup process for network devices.
 # This class will manage the connection to the network device, retrieve its running configuration, and save it to a timestamped file.
 class NetworkBackup:
@@ -61,13 +57,13 @@ class NetworkBackup:
 
     # The __init__ method initializes the device connection parameters using environment variables.
     # It sets default values for device type and port if they are not specified in the environment variables.
-    def __init__(self):
+    def __init__(self, host, username, password):
         self.device = {
-            "device_type": os.getenv("DEVICE_TYPE", "cisco_ios"),
-            "host": os.getenv("DEVICE_HOST"),
-            "username": os.getenv("DEVICE_USERNAME"),
-            "password": os.getenv("DEVICE_PASSWORD"),
-            "port": int(os.getenv("DEVICE_PORT", "22")),
+            "device_type": "cisco_ios",
+            "host": host,
+            "username": username,
+            "password": password,
+            "port": 22,
             "conn_timeout": 15,
             "auth_timeout": 15
         }
@@ -130,7 +126,7 @@ class NetworkBackup:
 
 
             # Generate a timestamped filepath for the backup file
-            filepath = f"backups/{self.device['host']}_running_config_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.txt"
+            filepath = f"backups/devnet_running_config_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.txt"
 
 
             # Save the configuration
@@ -143,24 +139,33 @@ class NetworkBackup:
             # Return a message indicating the backup was completed successfully.
             return f"Backup completed successfully: {filepath}"
 
-        # Handle any exceptions that occur during the backup process.
+        # Handle any exceptions that occur during the backup process. like bad password or connection issues
+        except IOError as io_error:
+            logging.error("BACKUP_FAILED: %s: %s", type(io_error).__name__, io_error)
+            print(f"Backup failed: {type(io_error).__name__}: {io_error}")
+            raise
+        except ConnectionError as conn_error:
+            logging.error("BACKUP_FAILED: %s: %s", type(conn_error).__name__, conn_error)
+            print(f"Backup failed: {type(conn_error).__name__}: {conn_error}")
+            raise
         except Exception as error:
-            logging.error("BACKUP_FAILED: %s", type(error).__name__)
+            logging.error("BACKUP_FAILED: %s: %s", type(error).__name__, error)
+            print(f"Backup failed: {type(error).__name__}: {error}")
             raise
 
 # the callable function for Flask to trigger the network backup
-def backup_configuration():
+def backup_configuration(host, username, password):
     """Allow Flask to call the network backup."""
 
-    backup = NetworkBackup()
+    backup = NetworkBackup(host, username, password)
     return backup.run_backup()
 
 # allow the script to be run independently for testing purposes
 if __name__ == "__main__":
     try:
-        print(backup_configuration())
+        print(backup_configuration("host", "username", "password"))
     except Exception as error:
-        print(f"Backup failed: {type(error).__name__}")
+        print(f"Backup failed: {type(error).__name__}: {error}")
         raise SystemExit(1)
 
     
