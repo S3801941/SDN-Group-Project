@@ -35,9 +35,9 @@ logging.basicConfig(
 
 
 # This section defines the base directory, backup directory, and log directory for storing backup files and logs.
-# If these directories do not exist, they will be created.
+# If these directories do not exist inside the base directory, they will be created.
 # However, if they already exist, then instead we will have it output a line statingthat the directories already exist.
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 BACKUP_DIR = BASE_DIR / "backups"
 LOG_DIR = BASE_DIR / "logs"
 
