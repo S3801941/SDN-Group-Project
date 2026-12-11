@@ -1,6 +1,6 @@
-# This script will preform the backup of network device configurations when called on by the app.py
-# 
-#
+# This script will preform the backup operation on the network device when called on by the app.py.
+# In this script we will have a class that containes the definition and logic for performing network device backups.
+# The first de
 #
 #
 #
@@ -23,6 +23,11 @@ from pathlib import Path
 from dotenv import load_dotenv
 from netmiko import ConnectHandler
 
+logging.basicConfig(
+    filename="logs/backup.log",
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
+)
 # Load environment variables
 load_dotenv()
 
@@ -49,11 +54,7 @@ else:
 
 # In this section we are configuring logging to record backup operations and errors.
 # The log file will be saved to the logs directory as "backup.log".
-logging.basicConfig(
-    filename="logs/backup.log",
-    level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s",
-)
+
 
 
 class NetworkBackup:

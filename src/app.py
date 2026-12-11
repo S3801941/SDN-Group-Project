@@ -5,7 +5,15 @@
 
 
 from flask import Flask, render_template, request
-from backup import backup_configuration
+from src.backup import backup_configuration
+import logging
+
+logging.basicConfig(
+    filename="logs/app.log",
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
+)
+
 
 app = Flask(__name__)
 
