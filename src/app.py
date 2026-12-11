@@ -1,31 +1,58 @@
-# In this group project we are creating a simple flask web application for backup management. 
+# In this python file we define the Flask web application for managing network device backups.
 # The application allows users to trigger backup operations and provides feedback on the success or failure of the backup process.
 # The application uses Flask as the web framework and a separate backup module to handle the backup logic.
-#
+# The main purpose of this file is to define the Flask application, set up routes, and handle user interactions for triggering network device backups.
+# In the file you will see it do the following.
+# First, we import the necessary modules and configure logging.
+# Then, we create the Flask application instance.
+# After that, we define the main route for the web application.
+# We start the Flask application if this file is executed directly.
+# Finally, we will also log what is happening in this file and save it as logs/app.log so that we can track the application's activity and any errors that occur.
 
+
+# Here we are importing the necessary modules for the Flask application and the backup functionality.
+# The first is the flask module, which provides the web framework for the application.
+# The second is the backup module, which contains the logic for performing network device backups.
+# The third is the logging module, which is used to log application activity and errors.
 
 from flask import Flask, render_template, request
 from src.backup import backup_configuration
 import logging
 
+# Here we are configuring the logging settings for the application.
+# This specifies the log file location, the logging level, and the log message format.
 logging.basicConfig(
     filename="logs/app.log",
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
 )
 
-
+# Here we are creating the Flask application instance.
+# This instance will be used to define routes and handle requests for the web application.
 app = Flask(__name__)
 
 
 
-# Main website route
+# This is the main and only route for the web application.
+# This route handles both GET and POST requests.
+# For GET requests, it simply renders the main page.
+# For POST requests, it triggers the backup operation and provides feedback on the result.
 @app.route("/", methods=["GET", "POST"])
 def index():
+
+    # Initialize the message and status variables to None.
+    # These will be used to store feedback for the user after a backup operation.
+    
     message = None
     status = None
 
+    
+    # Check if the request method is POST, indicating a backup operation was triggered.
     if request.method == "POST":
+
+        # Here we are attempting to perform the backup operation using error handling to catch any exceptions that may occur.
+        # If the backup is successful, we set the message and status accordingly.
+        # If an exception occurs, we catch it and set the message and status to indicate failure.
         try:
             message = backup_configuration()
             status = "success"
@@ -34,6 +61,8 @@ def index():
             message = "Backup failed. Check the connection."
             status = "error"
 
+    # Once the backup operation is complete (or if it was not triggered), we render the main page with the message and status.
+    # This provides feedback to the user about the result of the backup operation or the initial page load.
     return render_template(
         "index.html",
         message=message,
@@ -41,7 +70,7 @@ def index():
     )
 
 
-# Start the Flask application
+# This block ensures that the Flask application runs only when the script is executed directly, not when it is imported as a module in the main.py file.
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
 
