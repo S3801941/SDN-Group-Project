@@ -1,3 +1,20 @@
+# This script will preform the backup of network device configurations when called on by the app.py
+# 
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+
 import os
 import logging
 from datetime import datetime
@@ -9,17 +26,31 @@ from netmiko import ConnectHandler
 # Load environment variables
 load_dotenv()
 
-# Create backup and log directories
+# This section defines the base directory, backup directory, and log directory for storing backup files and logs.
+# If these directories do not exist, they will be created.
+# However, if they already exist, then instead we will have it output a line statingthat the directories already exist.
 BASE_DIR = Path(__file__).resolve().parent
 BACKUP_DIR = BASE_DIR / "backups"
 LOG_DIR = BASE_DIR / "logs"
 
-BACKUP_DIR.mkdir(exist_ok=True)
-LOG_DIR.mkdir(exist_ok=True)
+if not BACKUP_DIR.exists():
+    print(f"Backup directory does not exist, creating it...")
+    BACKUP_DIR.mkdir()
+    print(f"Created backup directory: {BACKUP_DIR}")
+else:
+    print(f"Backup directory already exists: {BACKUP_DIR}")
 
-# Configure logging
+if not LOG_DIR.exists():
+    print(f"Log directory does not exist, creating it...")
+    LOG_DIR.mkdir()
+    print(f"Created log directory: {LOG_DIR}")
+else:
+    print(f"Log directory already exists: {LOG_DIR}")
+
+# In this section we are configuring logging to record backup operations and errors.
+# The log file will be saved to the logs directory as "backup.log".
 logging.basicConfig(
-    filename=LOG_DIR / "backup.log",
+    filename="logs/backup.log",
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
 )
