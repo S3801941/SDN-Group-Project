@@ -11,14 +11,14 @@ import datetime
 
 # Configure basic logging settings for all python scripts in the application.
 # This ensures that all log messages from all python scripts with level INFO and above are captured and sent to logs/main.log
-logging.basicConfig(level=logging.INFO, filename="logs/main.log")
+logging.basicConfig(level=logging.INFO, filename="logs/application_logs.log", format="%(asctime)s - %(levelname)s - %(message)s")
 
 # Import the Flask app from the src.app module.
 from src.app import app
 
 # Define the main function to start the Flask application.
 def main():
-    
+
     # Logging start of flask
     logging.info("Starting Flask application at %s", datetime.datetime.now())
     app.run(host="0.0.0.0", port=5000, debug=False)

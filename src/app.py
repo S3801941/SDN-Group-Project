@@ -19,13 +19,7 @@ from flask import Flask, render_template, request
 from src.backup import backup_configuration
 import logging
 
-# Here we are configuring the logging settings for the application.
-# This specifies the log file location, the logging level, and the log message format.
-logging.basicConfig(
-    filename="logs/app.log",
-    level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s",
-)
+
 
 # Here we are creating the Flask application instance.
 # This instance will be used to define routes and handle requests for the web application.
@@ -37,8 +31,11 @@ app = Flask(__name__)
 # This route handles both GET and POST requests.
 # For GET requests, it simply renders the main page.
 # For POST requests, it triggers the backup operation and provides feedback on the result.
+
 @app.route("/", methods=["GET", "POST"])
 def index():
+    logging.info("Accessed index route")
+    logging.info("Rendering index page")
 
     # Initialize the message and status variables to None.
     # These will be used to store feedback for the user after a backup operation.
@@ -49,20 +46,25 @@ def index():
     
     # Check if the request method is POST, indicating a backup operation was triggered.
     if request.method == "POST":
-
+        logging.info("POST request received for backup operation")
         # Here we are attempting to perform the backup operation using error handling to catch any exceptions that may occur.
         # If the backup is successful, we set the message and status accordingly.
         # If an exception occurs, we catch it and set the message and status to indicate failure.
         try:
+            logging.info("Attempting to perform backup operation")
             message = backup_configuration()
             status = "success"
+            logging.info("Backup operation successful")
 
-        except Exception:
+        # Log that the backup operation was successful
+        except Exception as e:
+            logging.error(f"Backup operation failed: {e}")
             message = "Backup failed. Check the connection."
             status = "error"
 
     # Once the backup operation is complete (or if it was not triggered), we render the main page with the message and status.
     # This provides feedback to the user about the result of the backup operation or the initial page load.
+    logging.info("Rendering index page with message and status")
     return render_template(
         "index.html",
         message=message,

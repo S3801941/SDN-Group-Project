@@ -25,15 +25,6 @@ from dotenv import load_dotenv
 from netmiko import ConnectHandler
 
 
-# In this section we are configuring logging to record backup operations and errors.
-# The log file will be saved to the logs directory as "backup.log".
-logging.basicConfig(
-    filename="logs/backup.log",
-    level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s",
-)
-
-
 # This section defines the base directory, backup directory, and log directory for storing backup files and logs.
 # If these directories do not exist inside the base directory, they will be created.
 # However, if they already exist, then instead we will have it output a line statingthat the directories already exist.
