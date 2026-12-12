@@ -206,7 +206,5 @@ marimo/_lsp/
 __marimo__/
 
 # Network Backup Application
-backups/
-logs/
 .env
 !.env.example
