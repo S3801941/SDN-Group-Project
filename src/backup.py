@@ -115,25 +115,18 @@ class NetworkBackup:
             return f"Backup completed successfully: {filepath}"
 
         # Handle any exceptions that occur during the backup process. like bad password or connection issues
+        # The logging will also send a traceback of the error to the file so it can be reviewed later for debugging purposes.
         except NetmikoTimeoutException as timeout_error:
-            logging.error("BACKUP_FAILED: %s: %s", type(timeout_error).__name__, timeout_error)
             print(f"Backup failed: {type(timeout_error).__name__}: {timeout_error}")
             raise
         except NetmikoAuthenticationException as auth_error:
-            logging.error("BACKUP_FAILED: %s: %s", type(auth_error).__name__, auth_error)
             print(f"Backup failed: {type(auth_error).__name__}: {auth_error}")
             raise
         except NetmikoBaseException as netmiko_error:
-            logging.error("BACKUP_FAILED: %s: %s", type(netmiko_error).__name__, netmiko_error)
             print(f"Backup failed: {type(netmiko_error).__name__}: {netmiko_error}")
             raise
         except ConnectionError as conn_error:
-            logging.error("BACKUP_FAILED: %s: %s", type(conn_error).__name__, conn_error)
             print(f"Backup failed: {type(conn_error).__name__}: {conn_error}")
-            raise
-        except Exception as error:
-            logging.exception("BACKUP_FAILED: %s: %s", type(error).__name__, error)
-            print(f"Backup failed: {type(error).__name__}: {error}")
             raise
 
 # the callable function for Flask to trigger the network backup

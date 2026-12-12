@@ -39,7 +39,8 @@ else:
 # This ensures that all log messages from all python scripts with level INFO and above are captured and sent to logs/main.log
 logging.basicConfig(level=logging.INFO, filename="logs/application_logs.log", format="%(asctime)s - %(levelname)s - %(message)s")
 
-
+# Log the setup of the log and backup directories.
+logging.info("log directory and backup directory are set up: %s, %s", LOG_DIR, BACKUP_DIR)
 
 
 
